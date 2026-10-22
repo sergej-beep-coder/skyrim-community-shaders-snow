@@ -18,6 +18,7 @@
 #include "Features/CSEditor.h"
 #include "Features/CloudShadows.h"
 #include "Features/Effects11.h"
+#include "Features/SnowCover.h"
 #include "Features/ExponentialHeightFog.h"
 #include "Features/HDRDisplay.h"
 #include "Features/InteriorSun.h"
@@ -343,7 +344,10 @@ void State::Reset()
 			timer += RE::GetSecondsSinceLastFrame();
 
 		isMainMenuOpen = ui->IsMenuOpen(RE::MainMenu::MENU_NAME);
+		const bool wasLoadingMenuOpen = isLoadingMenuOpen;
 		isLoadingMenuOpen = ui->IsMenuOpen(RE::LoadingMenu::MENU_NAME);
+		if (isLoadingMenuOpen && !wasLoadingMenuOpen && globals::features::snowCover.loaded)
+			globals::features::snowCover.OnSceneTransitionReset(true);
 		isMapMenuOpen = ui->IsMenuOpen(RE::MapMenu::MENU_NAME);
 		isStatsMenuOpen = ui->IsMenuOpen(RE::StatsMenu::MENU_NAME);
 	} else {

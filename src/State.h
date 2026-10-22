@@ -426,6 +426,12 @@ public:
 		ProjectedTextureIsSRGB = 1 << 12,
 		GrassPBR = 1 << 13,
 		IsSecunda = 1 << 14,
+		// Snow Cover flags, ported from Open Shaders; they keep its bit positions.
+		NoSnow = 1u << 25,
+		NoFoliageTint = 1u << 24,
+		SnowRooftop = 1u << 23,
+		SnowLODTree = 1u << 22,
+		SnowInactive = 1u << 21,
 	};
 
 	/** @brief Bitflags describing extra feature-specific properties related to terrain displacement and material models. */
