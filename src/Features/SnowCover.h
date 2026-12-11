@@ -265,6 +265,9 @@ public:
 	/** @brief Clears per-worldspace runtime state when a loading screen opens. */
 	void OnSceneTransitionReset(bool opening);
 
+	/** @brief Whether Snow Cover feeds Survival Mode's cold. Public so the generated scene-settings adapters can reach it. */
+	bool survivalEnabled = true;
+
 private:
 	std::atomic<bool> active{ false };
 	bool resourcesReady = false;
@@ -284,7 +287,6 @@ private:
 	void ReleaseTextures();
 	Util::HeightMap snowMap;
 	std::unordered_map<RE::FormID, bool> buildingBaseCache;
-	bool survivalEnabled = true;
 	std::atomic<bool> survivalSnowy{ false };
 	float survivalSnowAmount = 0.0f;
 	RE::TESGlobal* survivalGlobal = nullptr;
