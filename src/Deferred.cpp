@@ -1,4 +1,5 @@
 #include "Deferred.h"
+#include "Features/SnowDeformation.h"
 #include "Features/ViewAtmosphere.h"
 
 #include <DDSTextureLoader.h>
@@ -788,6 +789,9 @@ ID3D11ComputeShader* Deferred::GetComputeMainCompositeInterior()
 
 void Deferred::Hooks::Main_RenderShadowMaps::thunk()
 {
+	// Snow Deformation advances its snow field once per frame, before shadow maps render the deformed terrain.
+	if (globals::features::snowDeformation.loaded)
+		globals::features::snowDeformation.UpdateFieldOnce();
 	func();
 	globals::deferred->EarlyPrepasses();
 };

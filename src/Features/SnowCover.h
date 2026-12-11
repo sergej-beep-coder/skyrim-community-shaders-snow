@@ -265,6 +265,9 @@ public:
 	/** @brief Clears per-worldspace runtime state when a loading screen opens. */
 	void OnSceneTransitionReset(bool opening);
 
+	/** @brief Returns the largest altitude-map value in a UV rectangle, or nothing when the map is not loaded or the rectangle leaves it. */
+	std::optional<float> GetSnowMapMaximum(float u0, float v0, float u1, float v1) const { return snowMap.Maximum(u0, v0, u1, v1); }
+
 	/** @brief Whether Snow Cover feeds Survival Mode's cold. Public so the generated scene-settings adapters can reach it. */
 	bool survivalEnabled = true;
 

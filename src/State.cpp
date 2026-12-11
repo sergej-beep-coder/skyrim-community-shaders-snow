@@ -19,6 +19,7 @@
 #include "Features/CloudShadows.h"
 #include "Features/Effects11.h"
 #include "Features/SnowCover.h"
+#include "Features/SnowDeformation.h"
 #include "Features/ExponentialHeightFog.h"
 #include "Features/HDRDisplay.h"
 #include "Features/InteriorSun.h"
@@ -144,6 +145,11 @@ void State::Draw()
 		if (terrainBlending.loaded && terrainBlending.settings.Enabled) {
 			ZoneScopedN("TerrainBlending::TerrainShaderHacks");
 			terrainBlending.TerrainShaderHacks();
+		}
+
+		if (globals::features::snowDeformation.loaded) {
+			ZoneScopedN("SnowDeformation::ApplyDrawState");
+			globals::features::snowDeformation.ApplyDrawState();
 		}
 
 		if (cloudShadows.loaded) {

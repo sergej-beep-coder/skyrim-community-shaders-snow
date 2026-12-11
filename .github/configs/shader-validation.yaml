@@ -25025,3 +25025,59 @@ shaders:
                         - ALPHA_TEST
                         - RENDER_NORMAL
                         - RENDER_NORMAL_CLAMP
+    - file: SnowDeformation/SnowDeformationUpdateCS.hlsl
+      configs:
+          CSHADER:
+              common_defines:
+                  - D3DCOMPILE_DEBUG
+                  - D3DCOMPILE_SKIP_OPTIMIZATION
+                  - COMPUTESHADER
+                  - WINPC
+                  - DX11
+                  - SNOW_COVER
+              entries:
+                  - entry: SnowDeformation:Update:0
+                    defines: []
+                  - entry: SnowDeformation:Update:1
+                    defines:
+                        - SKYLIGHTING
+    - file: SnowDeformation/SnowDeformationBlanketCS.hlsl
+      configs:
+          CSHADER:
+              common_defines:
+                  - D3DCOMPILE_DEBUG
+                  - D3DCOMPILE_SKIP_OPTIMIZATION
+                  - COMPUTESHADER
+                  - WINPC
+                  - DX11
+                  - SNOW_COVER
+              entries:
+                  - entry: SnowDeformation:Blanket:0
+                    defines: []
+                  - entry: SnowDeformation:Blanket:1
+                    defines:
+                        - SKYLIGHTING
+    - file: SnowDeformation/SnowDeformationCopyCS.hlsl
+      configs:
+          CSHADER:
+              common_defines:
+                  - D3DCOMPILE_DEBUG
+                  - D3DCOMPILE_SKIP_OPTIMIZATION
+                  - COMPUTESHADER
+                  - WINPC
+                  - DX11
+              entries:
+                  - entry: SnowDeformation:Copy:0
+                    defines: []
+    - file: SnowDeformation/SnowDeformationProbeCS.hlsl
+      configs:
+          CSHADER:
+              common_defines:
+                  - D3DCOMPILE_DEBUG
+                  - D3DCOMPILE_SKIP_OPTIMIZATION
+                  - COMPUTESHADER
+                  - WINPC
+                  - DX11
+              entries:
+                  - entry: SnowDeformation:Probe:0
+                    defines: []

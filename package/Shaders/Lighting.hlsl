@@ -285,7 +285,9 @@ VS_OUTPUT main(VS_INPUT input)
 
 	float2 gridOffset = LandBlendParams.zw - input.Position.xy;
 	vsout.LandBlendWeights2.w = 1 - saturate(0.000375600968 * (9625.59961 - length(gridOffset)));
-	vsout.LandBlendWeights2.xyz = input.LandBlendWeights2.xyz;
+	vsout.LandBlendWeights2.xy = input.LandBlendWeights2.xy;
+	// Spare channel: Snow Deformation's domain shader writes packed (+) or wet (-) footprint amounts here.
+	vsout.LandBlendWeights2.z = 0;
 #	elif defined(PROJECTED_UV) && !defined(SKINNED)
 	float3x3 texProjWorld3x3 = float3x3(World[0].xyz, World[1].xyz, World[2].xyz);
 	vsout.TexProj = mul(texProjWorld3x3, TextureProj[2].xyz);
@@ -1213,6 +1215,11 @@ PS_OUTPUT main(PS_INPUT input, bool frontFace : SV_IsFrontFace)
 #	if defined(SNOW_COVER) && defined(EMAT)
 	bool snowHeightSampled = false;
 #	endif
+	float snowBuried = 0.0;
+#	if defined(LANDSCAPE)
+	// Snow Deformation's domain shader passes the bury amount as WorldPosition.w - 1; the vertex shader writes w = 1.
+	snowBuried = saturate(input.WorldPosition.w - 1.0);
+#	endif
 	float2 parallaxSurfaceHeight = float2(0.5, 0.0);
 
 #	if defined(EMAT)
@@ -1439,6 +1446,8 @@ PS_OUTPUT main(PS_INPUT input, bool frontFace : SV_IsFrontFace)
 			terrainShadowMipLevels[terrainMipIndex] = min(mipLevels[terrainMipIndex], ExtendedMaterials::TerrainParallaxShadowMaxMipLevel);
 		}
 
+		// land buried under Snow Deformation's snow layer has no relief of its own
+		displacementParams[0].HeightScale *= 1.0 - snowBuried;
 		displacementParams[1] = displacementParams[0];
 		displacementParams[2] = displacementParams[0];
 		displacementParams[3] = displacementParams[0];
@@ -2474,9 +2483,9 @@ PS_OUTPUT main(PS_INPUT input, bool frontFace : SV_IsFrontFace)
 			rooftopLift = SnowCover::GetRooftopLift(input.ModelPosition.z, snowSkyVisibility);
 #		endif
 #		if defined(TRUE_PBR)
-		snowFactor = SnowCover::ApplySnowPBR(material, snowNormal, disp, adjustedWorldPos, snowOcclusion, input.WorldPosition.z - waterHeight, length(viewPosition.xyz), uv - uvOriginal, rooftopLift);
+		snowFactor = SnowCover::ApplySnowPBR(material, snowNormal, disp, adjustedWorldPos, snowOcclusion, input.WorldPosition.z - waterHeight, length(viewPosition.xyz), uv - uvOriginal, rooftopLift, snowBuried);
 #		else
-		snowFactor = SnowCover::ApplySnow(material, snowNormal, disp, adjustedWorldPos, snowOcclusion, input.WorldPosition.z - waterHeight, length(viewPosition.xyz), uv - uvOriginal, rooftopLift);
+		snowFactor = SnowCover::ApplySnow(material, snowNormal, disp, adjustedWorldPos, snowOcclusion, input.WorldPosition.z - waterHeight, length(viewPosition.xyz), uv - uvOriginal, rooftopLift, snowBuried);
 #		endif
 		if (snowFactor > 0) {
 #		if defined(MODELSPACENORMALS) && !defined(SKINNED)
@@ -2491,7 +2500,7 @@ PS_OUTPUT main(PS_INPUT input, bool frontFace : SV_IsFrontFace)
 #			else
 				float3 snowShadingNormal = normalize(mul(tbn, snowNormal));
 #			endif
-				worldNormal = normalize(lerp(worldNormal, snowShadingNormal, snowFactor * SnowCover::NormalBlendStrength));
+				worldNormal = normalize(lerp(worldNormal, snowShadingNormal, snowFactor * lerp(SnowCover::NormalBlendStrength, 1.0, snowBuried)));
 			}
 #		endif
 		}
@@ -2505,6 +2514,29 @@ PS_OUTPUT main(PS_INPUT input, bool frontFace : SV_IsFrontFace)
 		material.BaseColor *= snowFactor + (1 - snowFactor) * lodLandNoiseMultiplier;
 #		endif
 #	endif  // SNOW_COVER
+
+#	if defined(LANDSCAPE)
+	// Snow Deformation footprints: packed snow is slightly grey-blue and smoother; prints on bare ground look wet
+	[branch] if (input.LandBlendWeights2.z > 0.0)
+	{
+		float packedSnow = saturate(input.LandBlendWeights2.z);
+		material.BaseColor *= lerp(1.0, float3(0.86, 0.89, 0.93), packedSnow);
+		material.Roughness *= lerp(1.0, 0.8, packedSnow);
+#		if !defined(TRUE_PBR)
+		material.Shininess *= lerp(1.0, 1.3, packedSnow);
+#		endif
+	}
+	else if (input.LandBlendWeights2.z < 0.0)
+	{
+		float pressedWet = saturate(-input.LandBlendWeights2.z);
+		material.BaseColor *= lerp(1.0, 0.72, pressedWet);
+		material.Roughness *= lerp(1.0, 0.6, pressedWet);
+#		if !defined(TRUE_PBR)
+		material.Shininess *= lerp(1.0, 1.6, pressedWet);
+#		endif
+	}
+#	endif
+
 #	if defined(GLINT) && defined(SNOW_COVER)
 	if (material.GlintLogMicrofacetDensity > SnowCover::GlintEnableThreshold) {
 		float glintNoise = Random::R1Modified(float(SharedData::FrameCount), (Random::pcg2d(uint2(input.Position.xy)) / 4294967296.0).x);
