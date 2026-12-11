@@ -553,8 +553,9 @@ namespace Util
 
 	float GetFractionalGameMonth(const RE::Calendar& calendar)
 	{
+		constexpr float kHoursPerDay = 24.0f;
 		const auto month = std::min(calendar.GetMonth(), static_cast<uint32_t>(std::size(RE::Calendar::DAYS_IN_MONTH) - 1));
-		return static_cast<float>(month) + (calendar.GetDay() - 1.0f + calendar.GetHour() / EnvironmentControls::kHoursPerDay) / RE::Calendar::DAYS_IN_MONTH[month];
+		return static_cast<float>(month) + (calendar.GetDay() - 1.0f + calendar.GetHour() / kHoursPerDay) / RE::Calendar::DAYS_IN_MONTH[month];
 	}
 
 	float GetPrecipitationIntensity(const RE::TESWeather* weather)
