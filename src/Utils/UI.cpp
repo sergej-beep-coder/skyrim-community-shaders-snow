@@ -3257,7 +3257,8 @@ namespace Util
 	bool LoadDDSTextureFromFile(ID3D11Device* device,
 		const char* filename,
 		ID3D11ShaderResourceView** out_srv,
-		ImVec2& out_size)
+		ImVec2& out_size,
+		const char* resourceName)
 	{
 		if (!device || !out_srv) {
 			logger::warn("LoadDDSTextureFromFile: Invalid parameters");
@@ -3308,10 +3309,15 @@ namespace Util
 			logger::warn("LoadDDSTextureFromFile: Failed to create SRV, HRESULT: 0x{:08X}", static_cast<uint32_t>(hr));
 			return false;
 		}
-		Util::SetResourceName(*out_srv, "UI::DDS:%s SRV", filename);
 		winrt::com_ptr<ID3D11Resource> resource;
 		(*out_srv)->GetResource(resource.put());
-		Util::SetResourceName(resource.get(), "UI::DDS:%s", filename);
+		if (resourceName) {
+			Util::SetResourceName(*out_srv, "%s SRV", resourceName);
+			Util::SetResourceName(resource.get(), "%s", resourceName);
+		} else {
+			Util::SetResourceName(*out_srv, "UI::DDS:%s SRV", filename);
+			Util::SetResourceName(resource.get(), "UI::DDS:%s", filename);
+		}
 
 		out_size = ImVec2(static_cast<float>(metadata.width), static_cast<float>(metadata.height));
 		logger::debug("LoadDDSTextureFromFile: Successfully loaded {} ({}x{})", filename, metadata.width, metadata.height);

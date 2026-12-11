@@ -235,6 +235,22 @@ namespace Util
 	}
 
 	/** @brief Checkbox followed by a hover tooltip; returns true when the value changed. */
+	/**
+	 * @brief Safe ImGui checkbox adapter for integral boolean flags (e.g. uint32_t / int / uint).
+	 * Prevents undefined behavior from casting multi-byte integer pointers to bool*.
+	 * @return True if the value changed.
+	 */
+	template <std::integral T>
+	inline bool CheckboxFlag(const char* a_label, T& a_value)
+	{
+		bool enabled = a_value != 0;
+		if (ImGui::Checkbox(a_label, &enabled)) {
+			a_value = enabled ? static_cast<T>(1) : static_cast<T>(0);
+			return true;
+		}
+		return false;
+	}
+
 	inline bool CheckboxTip(const char* a_label, bool* a_value, const char* a_tooltip)
 	{
 		const bool changed = ImGui::Checkbox(a_label, a_value);
@@ -996,10 +1012,12 @@ namespace Util
 		ImVec2& out_size);
 
 	/** @brief Loads a DDS file into a shader resource view; same ownership rules as LoadTextureFromFile. */
+	/** @brief Loads a DDS resource, optionally naming its texture and SRV for rendering diagnostics. */
 	bool LoadDDSTextureFromFile(ID3D11Device* device,
 		const char* filename,
 		ID3D11ShaderResourceView** out_srv,
-		ImVec2& out_size);
+		ImVec2& out_size,
+		const char* resourceName = nullptr);
 
 	/** @brief Loads the menu icon textures; forwards to IconLoader. */
 	bool InitializeMenuIcons(Menu* menu);

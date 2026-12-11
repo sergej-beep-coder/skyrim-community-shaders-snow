@@ -35,6 +35,7 @@ file_common_defines:
         CSHADER: []
     DistantTree.hlsl:
         PSHADER:
+            - SNOW_COVER
             - IBL
             - SCREEN_SPACE_SHADOWS
             - LIGHT_LIMIT_FIX
@@ -62,7 +63,8 @@ file_common_defines:
             - SSS
         CSHADER: []
     RunGrass.hlsl:
-        PSHADER: []
+        PSHADER:
+            - SNOW_COVER
         VSHADER:
             - IBL
             - DYNAMIC_CUBEMAPS
@@ -163,6 +165,7 @@ file_common_defines:
         CSHADER: []
     Lighting.hlsl:
         PSHADER:
+            - SNOW_COVER
             - TERRAIN_SHADOWS
             - CS_HAIR
             - SCREEN_SPACE_SHADOWS
@@ -2080,6 +2083,7 @@ shaders:
                   - D3DCOMPILE_DEBUG
                   - D3DCOMPILE_SKIP_OPTIMIZATION
                   - PSHADER
+                  - SNOW_COVER
                   - IBL
                   - SCREEN_SPACE_SHADOWS
                   - LIGHT_LIMIT_FIX
@@ -2168,6 +2172,39 @@ shaders:
                     defines: []
                   - entry: Grass:Vertex:5
                     defines: []
+          PSHADER:
+              common_defines:
+                  - D3DCOMPILE_DEBUG
+                  - D3DCOMPILE_SKIP_OPTIMIZATION
+                  - PSHADER
+                  - SNOW_COVER
+                  - IBL
+                  - DYNAMIC_CUBEMAPS
+                  - LIGHT_LIMIT_FIX
+                  - SCREEN_SPACE_SHADOWS
+                  - SKYLIGHTING
+                  - TERRAIN_SHADOWS
+                  - GRASS_LIGHTING
+                  - WETNESS_EFFECTS
+                  - LOD_BLENDING
+                  - SSGI
+                  - CLOUD_SHADOWS
+                  - GRASS_COLLISION
+                  - WATER_EFFECTS
+                  - SSS
+              entries:
+                  - entry: Grass:Pixel:SnowPBR
+                    defines:
+                        - TRUE_PBR
+                  - entry: Grass:Pixel:SnowPBRAlphaTest
+                    defines:
+                        - TRUE_PBR
+                        - DO_ALPHA_TEST
+                  - entry: Grass:Pixel:SnowLit
+                    defines: []
+                  - entry: Grass:Pixel:SnowLitAlphaTest
+                    defines:
+                        - DO_ALPHA_TEST
     - file: Sky.hlsl
       configs:
           PSHADER:
@@ -14177,6 +14214,7 @@ shaders:
                   - D3DCOMPILE_DEBUG
                   - D3DCOMPILE_SKIP_OPTIMIZATION
                   - PSHADER
+                  - SNOW_COVER
                   - TERRAIN_SHADOWS
                   - CS_HAIR
                   - SCREEN_SPACE_SHADOWS
@@ -24987,3 +25025,59 @@ shaders:
                         - ALPHA_TEST
                         - RENDER_NORMAL
                         - RENDER_NORMAL_CLAMP
+    - file: SnowDeformation/SnowDeformationUpdateCS.hlsl
+      configs:
+          CSHADER:
+              common_defines:
+                  - D3DCOMPILE_DEBUG
+                  - D3DCOMPILE_SKIP_OPTIMIZATION
+                  - COMPUTESHADER
+                  - WINPC
+                  - DX11
+                  - SNOW_COVER
+              entries:
+                  - entry: SnowDeformation:Update:0
+                    defines: []
+                  - entry: SnowDeformation:Update:1
+                    defines:
+                        - SKYLIGHTING
+    - file: SnowDeformation/SnowDeformationBlanketCS.hlsl
+      configs:
+          CSHADER:
+              common_defines:
+                  - D3DCOMPILE_DEBUG
+                  - D3DCOMPILE_SKIP_OPTIMIZATION
+                  - COMPUTESHADER
+                  - WINPC
+                  - DX11
+                  - SNOW_COVER
+              entries:
+                  - entry: SnowDeformation:Blanket:0
+                    defines: []
+                  - entry: SnowDeformation:Blanket:1
+                    defines:
+                        - SKYLIGHTING
+    - file: SnowDeformation/SnowDeformationCopyCS.hlsl
+      configs:
+          CSHADER:
+              common_defines:
+                  - D3DCOMPILE_DEBUG
+                  - D3DCOMPILE_SKIP_OPTIMIZATION
+                  - COMPUTESHADER
+                  - WINPC
+                  - DX11
+              entries:
+                  - entry: SnowDeformation:Copy:0
+                    defines: []
+    - file: SnowDeformation/SnowDeformationProbeCS.hlsl
+      configs:
+          CSHADER:
+              common_defines:
+                  - D3DCOMPILE_DEBUG
+                  - D3DCOMPILE_SKIP_OPTIMIZATION
+                  - COMPUTESHADER
+                  - WINPC
+                  - DX11
+              entries:
+                  - entry: SnowDeformation:Probe:0
+                    defines: []
