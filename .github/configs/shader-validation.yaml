@@ -2083,6 +2083,7 @@ shaders:
                   - D3DCOMPILE_DEBUG
                   - D3DCOMPILE_SKIP_OPTIMIZATION
                   - PSHADER
+                  - SNOW_COVER
                   - IBL
                   - SCREEN_SPACE_SHADOWS
                   - LIGHT_LIMIT_FIX
@@ -2171,6 +2172,39 @@ shaders:
                     defines: []
                   - entry: Grass:Vertex:5
                     defines: []
+          PSHADER:
+              common_defines:
+                  - D3DCOMPILE_DEBUG
+                  - D3DCOMPILE_SKIP_OPTIMIZATION
+                  - PSHADER
+                  - SNOW_COVER
+                  - IBL
+                  - DYNAMIC_CUBEMAPS
+                  - LIGHT_LIMIT_FIX
+                  - SCREEN_SPACE_SHADOWS
+                  - SKYLIGHTING
+                  - TERRAIN_SHADOWS
+                  - GRASS_LIGHTING
+                  - WETNESS_EFFECTS
+                  - LOD_BLENDING
+                  - SSGI
+                  - CLOUD_SHADOWS
+                  - GRASS_COLLISION
+                  - WATER_EFFECTS
+                  - SSS
+              entries:
+                  - entry: Grass:Pixel:SnowPBR
+                    defines:
+                        - TRUE_PBR
+                  - entry: Grass:Pixel:SnowPBRAlphaTest
+                    defines:
+                        - TRUE_PBR
+                        - DO_ALPHA_TEST
+                  - entry: Grass:Pixel:SnowLit
+                    defines: []
+                  - entry: Grass:Pixel:SnowLitAlphaTest
+                    defines:
+                        - DO_ALPHA_TEST
     - file: Sky.hlsl
       configs:
           PSHADER:
@@ -14180,6 +14214,7 @@ shaders:
                   - D3DCOMPILE_DEBUG
                   - D3DCOMPILE_SKIP_OPTIMIZATION
                   - PSHADER
+                  - SNOW_COVER
                   - TERRAIN_SHADOWS
                   - CS_HAIR
                   - SCREEN_SPACE_SHADOWS
