@@ -35,6 +35,7 @@ file_common_defines:
         CSHADER: []
     DistantTree.hlsl:
         PSHADER:
+            - SNOW_COVER
             - IBL
             - SCREEN_SPACE_SHADOWS
             - LIGHT_LIMIT_FIX
@@ -62,7 +63,8 @@ file_common_defines:
             - SSS
         CSHADER: []
     RunGrass.hlsl:
-        PSHADER: []
+        PSHADER:
+            - SNOW_COVER
         VSHADER:
             - IBL
             - DYNAMIC_CUBEMAPS
@@ -163,6 +165,7 @@ file_common_defines:
         CSHADER: []
     Lighting.hlsl:
         PSHADER:
+            - SNOW_COVER
             - TERRAIN_SHADOWS
             - CS_HAIR
             - SCREEN_SPACE_SHADOWS
