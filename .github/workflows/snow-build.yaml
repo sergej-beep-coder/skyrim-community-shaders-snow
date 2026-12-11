@@ -1,0 +1,22 @@
+name: "Snow Cover: Build"
+
+# Builds this fork's snow-cover branch with CS's own shared build workflow.
+# Runs on push, so it needs no pull_request_target permissions.
+on:
+    push:
+        branches: [snow-cover]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        uses: ./.github/workflows/_shared-build.yaml
+        with:
+            ref: ${{ github.sha }}
+            repository: ${{ github.repository }}
+            run-cpp: true
+            run-shader-validation: true
+            hlsl-should-build: "true"
+            cmake-preset: "ALL"
